@@ -1,22 +1,14 @@
-import React, { useState } from "react";
-import {
-  Alert,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { loginUser } from "../services/auth.service";
-
 import { useRouter } from "expo-router";
+import React, { useState } from "react";
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useAuth } from "../context/AuthContext";
 
-const router = useRouter();
-
-export default function LoginScreen({ navigation }: any) {
+export default function LoginScreen() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const router = useRouter();
 
   const handleLogin = async () => {
     if (!username || !password) {
@@ -26,21 +18,8 @@ export default function LoginScreen({ navigation }: any) {
 
     try {
       setLoading(true);
-
-      const response = await loginUser(username, password);
-
-      const { token, user } = response.data;
-
-      Alert.alert("Success", "Login successful");
-
-      // ✅ Pass data directly to next screen
-      router.replace({
-  pathname: "/home",
-  params: {
-    token,
-    user: JSON.stringify(user),
-  },
-});
+      await login(username, password);
+      router.replace("/home");
     } catch (error: any) {
       Alert.alert("Login Failed", error.message);
     } finally {
@@ -51,7 +30,6 @@ export default function LoginScreen({ navigation }: any) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Login</Text>
-
       <TextInput
         placeholder="Username"
         style={styles.input}
@@ -59,7 +37,6 @@ export default function LoginScreen({ navigation }: any) {
         onChangeText={setUsername}
         autoCapitalize="none"
       />
-
       <TextInput
         placeholder="Password"
         style={styles.input}
@@ -67,19 +44,8 @@ export default function LoginScreen({ navigation }: any) {
         onChangeText={setPassword}
         secureTextEntry
       />
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleLogin}
-        disabled={loading}
-      >
-        <Text style={styles.buttonText}>
-          {loading ? "Logging in..." : "Login"}
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity onPress={() => router.replace("/signup")}>
-        <Text style={styles.link}>Don't have an account? Signup</Text>
+      <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+        <Text style={styles.buttonText}>{loading ? "Logging in..." : "Login"}</Text>
       </TouchableOpacity>
     </View>
   );

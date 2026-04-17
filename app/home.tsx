@@ -1,22 +1,21 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useAuth } from "../context/AuthContext";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { user, token } = useLocalSearchParams();
+  const { user, token, logout } = useAuth();
 
-  const parsedUser = user ? JSON.parse(user as string) : null;
-
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await logout();
     router.replace("/login");
   };
 
-  if (!parsedUser || !token) {
+  if (!user || !token) {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>No session data</Text>
-
         <TouchableOpacity style={styles.button} onPress={handleLogout}>
           <Text style={styles.buttonText}>Go to Login</Text>
         </TouchableOpacity>
@@ -27,22 +26,12 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Welcome 👋</Text>
-
       <View style={styles.card}>
         <Text style={styles.label}>User ID:</Text>
-        <Text style={styles.value}>{parsedUser.id}</Text>
-
+        <Text style={styles.value}>{user.id}</Text>
         <Text style={styles.label}>Username:</Text>
-        <Text style={styles.value}>{parsedUser.username}</Text>
+        <Text style={styles.value}>{user.username}</Text>
       </View>
-
-      <View style={styles.tokenBox}>
-        <Text style={styles.tokenLabel}>JWT Token:</Text>
-        <Text style={styles.tokenText} numberOfLines={3}>
-          {token}
-        </Text>
-      </View>
-
       <TouchableOpacity style={styles.button} onPress={handleLogout}>
         <Text style={styles.buttonText}>Logout</Text>
       </TouchableOpacity>
